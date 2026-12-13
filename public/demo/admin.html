@@ -2429,6 +2429,28 @@ table.t.stk.ct tr{grid-template-columns:1fr auto}.stk.ct td:nth-child(1){grid-co
       '<button type="button" class="btn pri lg" data-act="cfSave">' + (f.id ? '儲存' : '建立案件') + '</button></div></section></div>';
   }
 
+  /* 可選的互動類型：開啟中的（依設定順序），再補上 extra 裡已關閉但舊紀錄還在用的 */
+  function noteTypeList(extra) {
+    var out = C.boot.opts.noteTypes.slice();
+    (extra || []).forEach(function (t) { if (t && out.indexOf(t) < 0) out.push(t); });
+    return out;
+  }
+
+  /* ---------- 互動類型設定（財務、管理員）：開啟／關閉、排列順序 ---------- */
+  function noteTypeOverlay() {
+    var L = C.ntyEdit, on = L.filter(function (x) { return x.on; }).length;
+    overlay('<div class="hdm"><h2 id="ovl-h">互動紀錄類型</h2><button type="button" class="xbtn" data-act="ovlClose" aria-label="關閉">×</button></div>' +
+      '<p class="small muted" style="margin:0">勾選要開啟的類型，用箭頭調整順序。關閉的類型不能再新增，已記錄的紀錄不受影響。</p>' +
+      '<div class="tblw"><table class="t"><tbody>' + L.map(function (x, i) {
+        var arrow = function (dir, dis, label) { return '<button type="button" class="btn sm" style="min-width:34px;padding:0 8px" data-act="ntyMove" data-i="' + i + '" data-dir="' + dir + '"' + (dis ? ' disabled' : '') + ' aria-label="' + esc(x.name) + label + '">' + (dir < 0 ? '↑' : '↓') + '</button>'; };
+        return '<tr><td><label class="row" style="gap:8px"><input type="checkbox" data-in="ntyOn" data-i="' + i + '"' + (x.on ? ' checked' : '') + (x.on && on === 1 ? ' disabled title="至少要開啟一種類型"' : '') +
+          ' style="width:18px;height:18px;accent-color:var(--c)"><span' + (x.on ? '' : ' class="muted"') + '>' + esc(x.name) + '</span></label></td>' +
+          '<td class="r">' + arrow(-1, i === 0, '上移') + ' ' + arrow(1, i === L.length - 1, '下移') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<div class="row" style="justify-content:space-between"><button type="button" class="btn" data-act="ntyReset">恢復預設</button>' +
+      '<div class="row"><button type="button" class="btn" data-act="ovlClose">取消</button><button type="button" class="btn pri" data-act="ntySave">儲存</button></div></div>');
+  }
+
   /* ================= 互動紀錄列表 ================= */
   var NL_TABS = [['all', '全部'], ['mine', '我記錄的'], ['follow', '待跟進']];
   WB.VIEWS.notes = function () {
@@ -2442,10 +2464,11 @@ table.t.stk.ct tr{grid-template-columns:1fr auto}.stk.ct td:nth-child(1){grid-co
   function renderNotes() {
     var f = C.nl, B = C.boot;
     M().innerHTML = '<div class="wrap"><header class="hd"><div><h1>互動紀錄</h1><p class="sub">訊息、電話、會議與拜訪</p></div>' +
-      (B.perms.edit ? '<button type="button" class="btn pri lg" data-act="cnNew">' + svg('plus', 16) + '新增互動紀錄</button>' : '') + '</header>' +
+      '<div class="row">' + (B.perms.tags ? '<button type="button" class="btn lg" data-act="ntyOpen">類型設定</button>' : '') +
+      (B.perms.edit ? '<button type="button" class="btn pri lg" data-act="cnNew">' + svg('plus', 16) + '新增互動紀錄</button>' : '') + '</div></header>' +
       '<div class="chips" role="group" aria-label="範圍">' + NL_TABS.map(function (t) { return '<button type="button" class="chipbtn' + (f.tab === t[0] ? ' on' : '') + '" aria-pressed="' + (f.tab === t[0]) + '" data-act="nlTab" data-v="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>' +
       '<div class="flt" role="search"><input type="search" aria-label="搜尋互動紀錄" placeholder="搜尋主旨、內容、往來對象" data-in="nlQ" value="' + esc(f.q) + '">' +
-      '<select aria-label="類型" data-in="nlType"><option value="">所有類型</option>' + B.opts.noteTypes.map(function (x) { return opt(x, x, f.type); }).join('') + '</select>' +
+      '<select aria-label="類型" data-in="nlType"><option value="">所有類型</option>' + noteTypeList(f.data.items.map(function (n) { return n.type; }).concat(f.type ? [f.type] : [])).map(function (x) { return opt(x, x, f.type); }).join('') + '</select>' +
       '<label class="row small" style="gap:6px"><span class="muted">月份</span><input type="month" aria-label="月份" data-in="nlMonth" value="' + esc(f.month) + '"></label>' +
       (f.month ? '<button type="button" class="btn sm" data-act="nlMonthClear">清除月份</button>' : '') + '</div>' +
       '<section class="card" id="nl-list"></section></div>';
@@ -2487,7 +2510,7 @@ table.t.stk.ct tr{grid-template-columns:1fr auto}.stk.ct td:nth-child(1){grid-co
     var chosen = n.parties.map(function (id) { var p = byId(id); return '<span class="sel-chip">' + esc(p ? p.name : id) + '<button type="button" aria-label="移除 ' + esc(p ? p.name : id) + '" data-act="nfpDel" data-id="' + esc(id) + '">×</button></span>'; }).join('');
     var cases = (C.cases || []).filter(function (c) { return c.status === '洽談' || c.status === '進行中' || c.id === n.caseId; });
     overlay('<div class="hdm"><h2 id="ovl-h">' + (n.id ? '編輯互動紀錄' : '新增互動紀錄') + '</h2><button type="button" class="xbtn" data-act="ovlClose" aria-label="關閉">×</button></div>' +
-      '<div class="field"><span class="lbl">類型</span><div class="chips">' + B.opts.noteTypes.map(function (t) {
+      '<div class="field"><span class="lbl">類型</span><div class="chips">' + noteTypeList(n.id ? [n.type] : []).map(function (t) {
         return '<button type="button" class="chipbtn' + (n.type === t ? ' on' : '') + '" aria-pressed="' + (n.type === t) + '" data-act="nfType" data-v="' + esc(t) + '">' + esc(t) + '</button>';
       }).join('') + '</div></div>' +
       '<div class="grid"><div class="field"><label for="nt-at">日期時間</label><input id="nt-at" type="datetime-local" data-in="ntSet" data-k="at" value="' + esc(n.at) + '"></div>' +
@@ -3023,6 +3046,29 @@ table.t.stk.ct tr{grid-template-columns:1fr auto}.stk.ct td:nth-child(1){grid-co
       .then(function () { toast('已儲存案件成員'); return reload('parties'); }).then(function () { WB.VIEWS.case({}); })
       .catch(function (e) { busy(el, false); fail(e); });
   };
+  A.ntyOpen = function () { C.ntyEdit = C.boot.opts.noteTypeCfg.map(function (x) { return { name: x.name, on: x.on }; }); noteTypeOverlay(); };
+  A.ntyMove = function (el) {
+    var L = C.ntyEdit, i = Number(el.dataset.i), j = i + Number(el.dataset.dir);
+    if (j < 0 || j >= L.length) return;
+    var t = L[i]; L[i] = L[j]; L[j] = t;
+    noteTypeOverlay();
+    var b = document.querySelector('[data-act="ntyMove"][data-i="' + j + '"][data-dir="' + el.dataset.dir + '"]:not([disabled])');
+    if (b) b.focus();
+  };
+  A.ntyReset = function () {
+    var all = C.ntyEdit.map(function (x) { return x.name; }), def = C.boot.opts.noteTypeDefault || all;
+    C.ntyEdit = def.map(function (t) { return { name: t, on: true }; });
+    noteTypeOverlay();
+  };
+  A.ntySave = function (el) {
+    busy(el, true, '儲存中…');
+    api('adm_crm_saveNoteTypes', C.ntyEdit).then(function (r) {
+      C.boot.opts.noteTypes = r.noteTypes; C.boot.opts.noteTypeCfg = r.noteTypeCfg;
+      closeOverlay(); toast('已更新互動紀錄類型');
+      if (C.nl.type && r.noteTypes.indexOf(C.nl.type) < 0 && !(C.nl.data ? C.nl.data.items : []).some(function (n) { return n.type === C.nl.type; })) C.nl.type = '';
+      if (S.view === 'notes') renderNotes();
+    }).catch(function (e) { busy(el, false); fail(e); });
+  };
   A.nlTab = function (el) { C.nl.tab = el.dataset.v; WB.VIEWS.notes(); };
   A.nlMonthClear = function () { C.nl.month = ''; WB.VIEWS.notes(); };
   A.cnNew = function (el) {
@@ -3030,7 +3076,8 @@ table.t.stk.ct tr{grid-template-columns:1fr auto}.stk.ct td:nth-child(1){grid-co
       var party = el.dataset.party || '', cs = el.dataset.case || '';
       var parties = party ? [party] : [];
       if (cs && C.pcase && C.pcase.id === cs) parties = C.pcase.members.filter(function (m) { return m.contact; }).map(function (m) { return m.party; });
-      openNoteForm({ type: '會議', at: nowLocal(), subject: '', body: '', parties: parties, caseId: cs, follow: '' });
+      var types = C.boot.opts.noteTypes;
+      openNoteForm({ type: types.indexOf('會議') >= 0 ? '會議' : types[0], at: nowLocal(), subject: '', body: '', parties: parties, caseId: cs, follow: '' });
     }).catch(fail);
   };
   A.cnOpen = function (el) { load().then(function () { showNote(el.dataset.id); }).catch(fail); };
@@ -3178,6 +3225,11 @@ table.t.stk.ct tr{grid-template-columns:1fr auto}.stk.ct td:nth-child(1){grid-co
   I.cmQ = function (el) { C.addMember.q = el.value; renderMemberDrop(); };
   I.cmNewRole = function (el) { C.addMember.role = el.value; };
   I.nlQ = function (el) { C.nl.q = el.value; updateNotes(); };
+  I.ntyOn = function (el) {
+    var i = el.dataset.i;
+    C.ntyEdit[Number(i)].on = el.checked; noteTypeOverlay();
+    var c = document.querySelector('[data-in="ntyOn"][data-i="' + i + '"]'); if (c) c.focus();
+  };
   I.nlType = function (el) { C.nl.type = el.value; updateNotes(); };
   I.nlMonth = function (el) { C.nl.month = el.value; WB.VIEWS.notes(); };
   I.ntSet = function (el) { C.note[el.dataset.k] = el.value; if (el.dataset.k === 'caseId' && C.note.mail && C.note.mail.on) renderNoteMail(); };
