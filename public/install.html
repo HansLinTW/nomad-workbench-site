@@ -13,8 +13,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- SEO -->
-<title>Nomad Workbench 安裝說明與免費試用 180 天</title>
-<meta name="description" content="免費試用 Nomad Workbench 180 天（往來、帳務、勞報單）：填表後金鑰自動寄到信箱，依 8 個步驟約 30 分鐘完成安裝（Google Cloud 專案、建立副本、部署、授權金鑰），安裝精靈全程自動檢查。">
+<title>Nomad Workbench 安裝說明與免費申請</title>
+<meta name="description" content="免費使用 Nomad Workbench（往來、帳務、勞報單，不限期、不限張數）：填表後金鑰自動寄到信箱，依 8 個步驟約 30 分鐘完成安裝（Google Cloud 專案、建立副本、部署、授權金鑰），安裝精靈全程自動檢查。">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://workbench.remonnomad.com/install">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -23,15 +23,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nomad Workbench｜REMON nomad">
 <meta property="og:locale" content="zh_TW">
-<meta property="og:title" content="Nomad Workbench 安裝說明與免費試用 180 天">
-<meta property="og:description" content="免費試用 Nomad Workbench 180 天（往來、帳務、勞報單）：填表後金鑰自動寄到信箱，依 8 個步驟約 30 分鐘完成安裝（Google Cloud 專案、建立副本、部署、授權金鑰），安裝精靈全程自動檢查。">
+<meta property="og:title" content="Nomad Workbench 安裝說明與免費申請">
+<meta property="og:description" content="免費使用 Nomad Workbench（往來、帳務、勞報單，不限期、不限張數）：填表後金鑰自動寄到信箱，依 8 個步驟約 30 分鐘完成安裝（Google Cloud 專案、建立副本、部署、授權金鑰），安裝精靈全程自動檢查。">
 <meta property="og:url" content="https://workbench.remonnomad.com/install">
 <meta property="og:image" content="https://workbench.remonnomad.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Nomad Workbench 安裝說明與免費試用 180 天">
-<meta name="twitter:description" content="免費試用 Nomad Workbench 180 天（往來、帳務、勞報單）：填表後金鑰自動寄到信箱，依 8 個步驟約 30 分鐘完成安裝（Google Cloud 專案、建立副本、部署、授權金鑰），安裝精靈全程自動檢查。">
+<meta name="twitter:title" content="Nomad Workbench 安裝說明與免費申請">
+<meta name="twitter:description" content="免費使用 Nomad Workbench（往來、帳務、勞報單，不限期、不限張數）：填表後金鑰自動寄到信箱，依 8 個步驟約 30 分鐘完成安裝（Google Cloud 專案、建立副本、部署、授權金鑰），安裝精靈全程自動檢查。">
 <meta name="twitter:image" content="https://workbench.remonnomad.com/og-image.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"為什麼一定要建立 Google Cloud 專案？","acceptedAnswer":{"@type":"Answer","text":"系統要靠它安全地更新你帳號裡的程式。法規參數或功能更新時，只要在後台按一下更新，不用重新安裝。不需要付費，也不用綁信用卡。"}},{"@type":"Question","name":"安裝時出現「Google 尚未驗證這個應用程式」安全嗎？","acceptedAnswer":{"@type":"Answer","text":"這是因為程式複製到你自己的帳號裡執行，Google 視為你自己的程式，不會經過審查。資料只在你的帳號裡流動，不會送到第三方。"}},{"@type":"Question","name":"安裝 Nomad Workbench 需要多久？","acceptedAnswer":{"@type":"Answer","text":"依安裝說明約 30 分鐘，安裝精靈會自動檢查每一步，做錯會直接提示。"}},{"@type":"Question","name":"系統供應商看得到我的資料嗎？","acceptedAnswer":{"@type":"Answer","text":"看不到。所有資料都存在你自己的 Google 帳號，授權中心只會收到每月張數這類統計數字。"}}]}</script>
 <!-- /SEO -->
@@ -72,7 +72,7 @@ table{table-layout:auto}td,th{overflow-wrap:anywhere}
     <h2>開始前請準備</h2>
     <ul>
       <li><b>一個 Google 帳號</b>：之後所有單據、證件影像都會存在這個帳號的雲端硬碟。建議用公司的 Google Workspace 帳號（例如 <span class="kbd">admin@貴公司網域</span>）；個人 Gmail 也可以。</li>
-      <li><b>授權金鑰 Email</b>：在<a href="#signup">下方表單</a>申請免費試用，或購買後，你會收到一封來自 REMON nomad 的信，裡面有授權金鑰、「建立副本」按鈕和這份安裝說明的連結。沒收到的話，請看一下垃圾郵件匣。</li>
+      <li><b>授權金鑰 Email</b>：在<a href="#signup">下方表單</a>免費申請後，你會收到一封來自 REMON nomad 的信，裡面有授權金鑰、「建立副本」按鈕和這份安裝說明的連結。沒收到的話，請看一下垃圾郵件匣。</li>
       <li>用<b>電腦</b>操作，建議使用 Chrome，並只登入這一個 Google 帳號（多帳號同時登入容易出錯）。</li>
     </ul>
     <div class="tip">安裝過程中，試算表的「安裝精靈」會自動檢查每一步，做錯會告訴你哪裡要改。卡住了也可以<a href="#help">請我們代裝</a>。</div>
@@ -90,8 +90,8 @@ table{table-layout:auto}td,th{overflow-wrap:anywhere}
 
 
   <section class="card" id="signup">
-    <h2 style="margin-top:0">免費試用 180 天</h2>
-    <p>填寫後，試用金鑰會立即寄到你的信箱。試用 180 天，往來、帳務、勞報單三個模組全開（勞報單每月可發送 20 張），資料一樣存放在你自己的 Google 帳號。</p>
+    <h2 style="margin-top:0">免費申請使用</h2>
+    <p>填寫後，授權金鑰會立即寄到你的信箱。往來、帳務、勞報單三個模組全開，不限期、不限張數，資料存放在你自己的 Google 帳號。</p>
     <form id="sf" novalidate>
       <div class="f2">
         <label class="fld"><span>公司或工作室名稱 <i>*</i></span><input name="company" maxlength="60" autocomplete="organization" required></label>
@@ -104,7 +104,7 @@ table{table-layout:auto}td,th{overflow-wrap:anywhere}
       <label class="hp" aria-hidden="true">網站<input name="website" tabindex="-1" autocomplete="off"></label>
       <label class="chk"><input type="checkbox" name="consent"> 我已閱讀並同意<a href="/privacy" target="_blank">隱私權政策</a>與<a href="/terms" target="_blank">服務條款</a></label>
       <p class="sub-tip">Email 請填之後要用來安裝系統的 Google 帳號信箱，或你常用的信箱。</p>
-      <div class="row-btn"><button type="submit" class="btn" id="sbtn">寄給我試用金鑰</button><span id="smsg" role="status" aria-live="polite"></span></div>
+      <div class="row-btn"><button type="submit" class="btn" id="sbtn">寄給我金鑰</button><span id="smsg" role="status" aria-live="polite"></span></div>
     </form>
   </section>
 
@@ -208,7 +208,7 @@ table{table-layout:auto}td,th{overflow-wrap:anywhere}
   var MAIL = 'nwb@remonnomad.com';
   var say = function (t, cls) { msg.textContent = t; msg.className = cls || ''; };
   if (!window.LR_CENTER_URL) {
-    f.innerHTML = '<p>線上申請即將開放。現在請來信 <a href="mailto:' + MAIL + '?subject=' + encodeURIComponent('申請試用 Nomad Workbench') + '">' + MAIL + '</a>，附上公司名稱，我們會寄試用金鑰給你。</p>';
+    f.innerHTML = '<p>線上申請即將開放。現在請來信 <a href="mailto:' + MAIL + '?subject=' + encodeURIComponent('申請使用 Nomad Workbench') + '">' + MAIL + '</a>，附上公司名稱，我們會寄金鑰給你。</p>';
     return;
   }
   f.addEventListener('submit', function (e) {

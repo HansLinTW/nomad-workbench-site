@@ -477,7 +477,7 @@ function calcWithholding_(input, rules, consts) {
       else if (!l.ok) h = '<div class="note bad"><b>目前無法開立新單。</b>' + esc(l.message) + who + '</div>';
       else if (l.mode === 'grace') h = '<div class="note warn">' + esc(l.message) + '</div>';
       else if (l.daysLeft !== null && l.daysLeft !== undefined && l.daysLeft <= (l.warnDays || 30))
-        h = '<div class="note warn">授權將於 ' + esc(slash(l.expire)) + ' 到期（剩 ' + l.daysLeft + ' 天）。到期後無法開立新單，已發出的單據不受影響。' + (can(3) ? '請聯絡系統供應商續約。' : '') + '</div>';
+        h = '<div class="note warn">授權將於 ' + esc(slash(l.expire)) + ' 到期（剩 ' + l.daysLeft + ' 天）。到期後無法開立新單，已發出的單據不受影響。' + (can(3) ? '請聯絡系統供應商更新授權。' : '') + '</div>';
       else if (l.limit && l.monthSent >= Math.ceil(l.limit * 0.8))
         h = '<div class="note warn">本月已發送 ' + l.monthSent + ' 張，「' + esc(l.plan) + '」方案每月上限 ' + l.limit + ' 張。</div>';
     }
@@ -1179,7 +1179,7 @@ function calcWithholding_(input, rules, consts) {
         '<span class="xs muted">由系統供應商提供；填入後按「立即驗證」即可，會自動儲存</span></div>' +
         (L.message ? '<div class="note ' + (L.ok ? 'warn' : 'bad') + '">' + esc(L.message) + '</div>' : '') +
         (L.plan || L.expire ? '<dl class="kv"><dt>客戶</dt><dd>' + esc(L.customer || '—') + '</dd><dt>方案</dt><dd>' + esc(L.plan || '—') + '</dd>' +
-          '<dt>到期日</dt><dd>' + esc(L.expire ? slash(L.expire) : '—') + (L.daysLeft !== null && L.daysLeft !== undefined && L.daysLeft >= 0 ? '（剩 ' + L.daysLeft + ' 天）' : '') + '</dd>' +
+          '<dt>到期日</dt><dd>' + esc(L.expire ? slash(L.expire) : L.plan ? '不限期' : '—') + (L.daysLeft !== null && L.daysLeft !== undefined && L.daysLeft >= 0 ? '（剩 ' + L.daysLeft + ' 天）' : '') + '</dd>' +
           '<dt>每月上限</dt><dd>' + (L.limit ? L.limit + ' 張（本月已發送 ' + (L.monthSent || 0) + ' 張）' : '不限') + '</dd>' +
           '<dt>最後驗證</dt><dd>' + esc(L.checkedAt || '—') + '</dd></dl>' : '')) +
       '<span class="small"><span class="muted">扣繳參數：</span>' + (L.paramVersion ? '第 ' + L.paramVersion + ' 版，' + esc(L.paramAt) + ' 自動套用' + (L.paramNote ? '（' + esc(L.paramNote) + '）' : '') : '內建參數') + '</span></div>';
