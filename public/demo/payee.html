@@ -218,6 +218,11 @@ table.sum tr.net td{font-weight:700;font-size:17px;border-bottom:none}
     <h2>已完成簽署</h2>
     <p class="sub" id="dSub">謝謝您，資料已送出。</p>
     <p id="dNetBox" class="hide">實付金額<br><span class="big" id="dNet"></span></p>
+    <div id="dIdBox">
+      <label for="dIdNo">身分證字號／居留證號</label>
+      <input type="text" id="dIdNo" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="例如 A123456789">
+      <p class="note">副本含有您的證件與帳戶資料，下載前請再輸入一次。</p>
+    </div>
     <div class="btns"><button class="pri" id="bDownload">下載 PDF 副本</button></div>
     <p class="note" id="dUntil"></p>
     <div class="err" id="eDone"></div>
@@ -318,7 +323,7 @@ table.sum tr.net td{font-weight:700;font-size:17px;border-bottom:none}
     call('api_verify', T, id, true).then(function (r) {
       busy(b, false);
       if (!r.ok) return err('eVerify', r.message);
-      S.v = r;
+      S.v = r; S.idNo = id;
       setupInfo(r);
       show('s-info');
     });
@@ -653,6 +658,7 @@ table.sum tr.net td{font-weight:700;font-size:17px;border-bottom:none}
       $('dSub').textContent = '單號 ' + r.slipId + ' 已完成簽署，發放單位已收到通知。';
       $('dNet').textContent = money(r.net); $('dNetBox').classList.remove('hide');
       $('dUntil').textContent = '副本可下載至 ' + r.until + '。' + (payload.email ? '下載連結也已寄到您的 Email。' : '');
+      $('dIdNo').value = S.idNo; $('dIdBox').classList.add('hide');   // 剛驗證過，不必再輸入
       show('s-done');
     });
   });
@@ -660,8 +666,10 @@ table.sum tr.net td{font-weight:700;font-size:17px;border-bottom:none}
   /* ---------- 下載 ---------- */
   $('bDownload').addEventListener('click', function () {
     err('eDone');
+    var id = $('dIdNo').value.trim().toUpperCase();
+    if (!/^[A-Z][A-D0-9]\d{8}$/.test(id)) return err('eDone', '請輸入身分證字號／居留證號：第 1 碼英文字母、共 10 碼。');
     var b = this; busy(b, true, '準備檔案…');
-    call('api_download', T).then(function (r) {
+    call('api_download', T, id).then(function (r) {
       busy(b, false);
       if (!r.ok) return err('eDone', r.message);
       var bin = atob(r.data), arr = new Uint8Array(bin.length);
